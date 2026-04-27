@@ -1,6 +1,7 @@
 import requests
 import os
 from tavily import TavilyClient
+from frameworkwheel.ToolExecutor import ToolExecutor
 
 # 获取城市天气
 def get_weather(city: str) -> str:
@@ -78,3 +79,28 @@ available_tools = {
     "get_weather": get_weather,
     "get_attraction": get_attraction,
 }
+
+if __name__ == '__main__':
+    # 1. 初始化工具执行器
+    toolExecutor = ToolExecutor()
+
+    # 2. 注册我们的实战获取天气工具
+    city_description = "一个天气查询工具，当你需要回答某些城市是什么天气的时候需要调用此工具"
+    toolExecutor.register("get_weather",city_description,get_weather)
+
+    # 3. 打印可用的工具
+    print("\n--- 可用的工具 ---")
+    print(toolExecutor.getAvailableTools())
+
+    # 4. 智能体的Action调用，这次我们问一个实时性的问题
+    print("\n--- 执行 Action: Search['海口今天的天气怎么样'] ---")
+    tool_name = "get_weather"
+    tool_input = "海口"
+
+    tool_function = toolExecutor.getTool(tool_name)
+    if tool_function:
+        observation = tool_function(tool_input)
+        print("--- 观察 (Observation) ---")
+        print(observation)
+    else:
+        print(f"错误:未找到名为 '{tool_name}' 的工具。")
